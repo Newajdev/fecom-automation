@@ -1,0 +1,100 @@
+enum UserRole {
+  SYSTEM_ADMIN
+  SYSTEM_MANAGER
+  OWNER
+  MANAGER
+  SUPPORT_AGENT
+  ORDER_MANAGER
+}
+
+enum PlanType {
+  TRIAL
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+}
+
+enum PageAnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AgentStatus {
+  DRAFT
+  TRAINING
+  READY
+  DISABLED
+}
+
+enum AgentResponseMode {
+  COMMENT_ONLY
+  MESSENGER_ONLY
+  COMMENT_AND_MESSENGER
+}
+
+enum ConversationSource {
+  FACEBOOK_COMMENT
+  FACEBOOK_MESSENGER
+}
+
+enum ConversationStatus {
+  ACTIVE
+  CLOSED
+  HUMAN_HANDOFF
+}
+
+enum SenderType {
+  CUSTOMER
+  AI_AGENT
+  HUMAN_AGENT
+}
+
+enum OrderStatus {
+  NEW
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  COURIER_ASSIGNED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+}
+
+enum CourierProvider {
+  STEADFAST
+  PATHAO
+  REDX
+}
+
+enum CourierStatus {
+  PENDING
+  BOOKED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+}
+
+enum KnowledgeSourceType {
+  FACEBOOK_POST
+  FACEBOOK_COMMENT
+  PRODUCT
+  FAQ
+  POLICY
+  MANUAL_TRAINING
+}

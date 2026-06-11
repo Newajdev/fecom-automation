@@ -1,9 +1,16 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../../generated/prisma/client.js";
+import { env } from "../../config/env.js";
 import { logger } from "../logger/index.js";
 
+const adapter = new PrismaPg({
+  connectionString: env.DATABASE_URL,
+});
+
 export const prisma = new PrismaClient({
+  adapter,
   log:
-    process.env.NODE_ENV === "development"
+    env.NODE_ENV === "development"
       ? ["query", "error", "warn"]
       : ["error"],
 });

@@ -1,0 +1,16 @@
+model Conversation {
+  id         String             @id @default(uuid()) @db.Uuid
+  pageId     String             @map("page_id") @db.Uuid
+  customerId String             @map("customer_id") @db.Uuid
+  source     ConversationSource
+  status     ConversationStatus
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  page     FacebookPage @relation(fields: [pageId], references: [id])
+  customer Customer     @relation(fields: [customerId], references: [id])
+  messages Message[]
+
+  @@index([pageId])
+  @@index([customerId])
+  @@map("conversations")
+}

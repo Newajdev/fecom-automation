@@ -29,6 +29,9 @@ const envSchema = z.object({
   FACEBOOK_WEBHOOK_VERIFY_TOKEN: z.string().optional(),
   FACEBOOK_GRAPH_API_VERSION: z.string().default("v21.0"),
 
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+
   OPENAI_API_KEY: z.string().optional(),
 
   CLOUDINARY_CLOUD_NAME: z.string().optional(),

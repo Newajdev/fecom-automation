@@ -1,0 +1,13 @@
+model Plan {
+  id           String   @id @default(uuid()) @db.Uuid
+  type         PlanType
+  name         String
+  price        Decimal  @db.Decimal(10, 2)
+  durationDays Int      @map("duration_days")
+  maxPages     Int      @map("max_pages")
+  maxUsers     Int      @map("max_users")
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}

@@ -2,11 +2,14 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
+import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { errorHandler } from "./common/errors/error-handler.js";
 import { requestId } from "./common/middleware/request-id.js";
 import { captureRawBody } from "./common/middleware/raw-body.js";
+import { auth } from "./infrastructure/auth/better-auth.js";
 import { logger } from "./infrastructure/logger/index.js";
+import { AUTH_INTERNAL_PREFIX } from "./modules/auth/auth.constants.js";
 import { createApiRouter, getApiPrefix } from "./routes/index.js";
 
 export function createApp() {
@@ -21,6 +24,11 @@ export function createApp() {
   );
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+
+  app.all(
+    `${getApiPrefix()}${AUTH_INTERNAL_PREFIX}/*splat`,
+    toNodeHandler(auth),
+  );
 
   app.use(
     express.json({

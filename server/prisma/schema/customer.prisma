@@ -1,0 +1,16 @@
+model Customer {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  facebookUserId String   @map("facebook_user_id")
+  name           String
+  phone          String?
+  address        String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization  Organization   @relation(fields: [organizationId], references: [id])
+  conversations Conversation[]
+  orders        Order[]
+
+  @@index([organizationId])
+  @@map("customers")
+}

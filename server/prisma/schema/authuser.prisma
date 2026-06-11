@@ -1,0 +1,15 @@
+model AuthUser {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  sessions     AuthSession[]
+  accounts     AuthAccount[]
+  businessUser User?
+
+  @@map("auth_users")
+}

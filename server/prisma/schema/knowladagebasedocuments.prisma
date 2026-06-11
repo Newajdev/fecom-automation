@@ -1,0 +1,15 @@
+model KnowledgeBaseDocument {
+  id              String              @id @default(uuid()) @db.Uuid
+  pageId          String              @map("page_id") @db.Uuid
+  sourceType      KnowledgeSourceType @map("source_type")
+  sourceReference String?             @map("source_reference")
+  content         String              @db.Text
+  embeddingId     String?             @map("embedding_id")
+  priority        Int                 @default(50)
+  createdAt       DateTime            @default(now()) @map("created_at")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("knowledge_base_documents")
+}

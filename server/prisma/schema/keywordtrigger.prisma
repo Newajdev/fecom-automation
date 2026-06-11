@@ -1,0 +1,12 @@
+model KeywordTrigger {
+  id          String  @id @default(uuid()) @db.Uuid
+  pageId      String  @map("page_id") @db.Uuid
+  keyword     String
+  autoMessage String  @map("auto_message") @db.Text
+  isActive    Boolean @map("is_active")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("keyword_triggers")
+}

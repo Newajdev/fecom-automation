@@ -1,0 +1,16 @@
+model AiAgentConfig {
+  id               String            @id @default(uuid()) @db.Uuid
+  pageId           String            @map("page_id") @db.Uuid
+  status           AgentStatus
+  responseMode     AgentResponseMode @map("response_mode")
+  language         String
+  personality      String
+  humanHandoff     Boolean           @map("human_handoff")
+  orderCollection  Boolean           @map("order_collection")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("ai_agent_configs")
+}

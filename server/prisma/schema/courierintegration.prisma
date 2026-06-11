@@ -1,0 +1,15 @@
+
+model CourierIntegration {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  provider       CourierProvider
+  apiKey         String          @map("api_key") @db.Text
+  apiSecret      String          @map("api_secret") @db.Text
+  status         CourierStatus
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@map("courier_integrations")
+}

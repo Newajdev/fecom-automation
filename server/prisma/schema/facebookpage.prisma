@@ -1,0 +1,22 @@
+model FacebookPage {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  facebookPageId String             @map("facebook_page_id")
+  pageName       String             @map("page_name")
+  accessToken    String             @map("access_token") @db.Text
+  analysisStatus PageAnalysisStatus @map("analysis_status")
+  connectedAt    DateTime?          @map("connected_at")
+
+  organization           Organization            @relation(fields: [organizationId], references: [id])
+  aiAgentConfigs         AiAgentConfig[]
+  keywordTriggers        KeywordTrigger[]
+  products               Product[]
+  conversations          Conversation[]
+  orders                 Order[]
+  knowledgeBaseDocuments KnowledgeBaseDocument[]
+  pageAnalysisLogs       PageAnalysisLog[]
+
+  @@unique([facebookPageId])
+  @@index([organizationId])
+  @@map("facebook_pages")
+}
