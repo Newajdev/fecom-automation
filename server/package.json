@@ -17,6 +17,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "db:seed": "tsx src/infrastructure/database/seed/index.ts",
     "typecheck": "npm run db:generate && tsc --noEmit",
     "postinstall": "prisma generate"
   },

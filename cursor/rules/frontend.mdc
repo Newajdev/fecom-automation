@@ -1,0 +1,476 @@
+---
+alwaysApply: true
+---
+# AppCommerce Automation
+
+# Frontend Rules v1.0
+
+## Tech Stack
+
+Framework
+
+* Next.js App Router
+* TypeScript
+
+UI
+
+* ShadCN UI
+* TailwindCSS
+
+State Management
+
+* TanStack Query
+
+Forms
+
+* React Hook Form
+* Zod
+
+Icons
+
+* Lucide React
+
+---
+
+# Architecture Style
+
+Use Feature Based Architecture.
+
+Do NOT organize code by:
+
+* components/pages only
+
+Use:
+
+features/
+
+auth/
+
+dashboard/
+
+facebook/
+
+products/
+
+customers/
+
+conversations/
+
+orders/
+
+courier/
+
+analytics/
+
+ai-agent/
+
+subscription/
+
+settings/
+
+admin/
+
+---
+
+# Folder Structure
+
+src/
+
+app/
+
+components/
+
+features/
+
+hooks/
+
+lib/
+
+providers/
+
+services/
+
+types/
+
+constants/
+
+styles/
+
+---
+
+# Feature Structure
+
+Example:
+
+features/orders/
+
+components/
+
+hooks/
+
+services/
+
+schemas/
+
+types/
+
+utils/
+
+---
+
+# Component Rules
+
+Components must be small.
+
+One component = one responsibility.
+
+Avoid components larger than 300 lines.
+
+Split large components.
+
+---
+
+# Page Rules
+
+Pages must not contain business logic.
+
+Pages should:
+
+* Compose UI
+* Call hooks
+* Render data
+
+Business logic belongs in hooks/services.
+
+---
+
+# API Rules
+
+Never call fetch directly inside pages.
+
+Use service layer.
+
+Example:
+
+services/order.service.ts
+
+services/product.service.ts
+
+services/facebook.service.ts
+
+---
+
+# Query Rules
+
+Use TanStack Query.
+
+All server data must use Query.
+
+Avoid useEffect for API calls.
+
+Example:
+
+useOrders()
+
+useProducts()
+
+useFacebookPages()
+
+---
+
+# Mutation Rules
+
+Use TanStack Mutation.
+
+Examples:
+
+useCreateOrder()
+
+useUpdateProduct()
+
+useConnectFacebook()
+
+---
+
+# Form Rules
+
+Use:
+
+React Hook Form
+
+*
+
+Zod Validation
+
+For all forms.
+
+Examples:
+
+Login Form
+
+Product Form
+
+Facebook Connect Form
+
+AI Agent Settings Form
+
+---
+
+# Route Structure
+
+/dashboard
+
+/dashboard/facebook
+
+/dashboard/products
+
+/dashboard/orders
+
+/dashboard/customers
+
+/dashboard/messages
+
+/dashboard/analytics
+
+/dashboard/courier
+
+/dashboard/ai-agent
+
+/dashboard/settings
+
+/dashboard/subscription
+
+---
+
+# Layout Rules
+
+Use Nested Layouts.
+
+app/
+
+(layout)
+
+dashboard/
+
+layout.tsx
+
+page.tsx
+
+products/
+
+orders/
+
+customers/
+
+---
+
+# RBAC Rules
+
+Hide UI based on Role.
+
+Do not rely only on backend.
+
+Example:
+
+SUPPORT_AGENT
+
+Can View:
+
+* Conversations
+
+Cannot View:
+
+* Subscription
+* Team Management
+
+---
+
+# Table Rules
+
+Use reusable data tables.
+
+Examples:
+
+Orders Table
+
+Customers Table
+
+Products Table
+
+Conversations Table
+
+Do not duplicate table logic.
+
+---
+
+# Modal Rules
+
+Use shared modal components.
+
+Examples:
+
+Create Product
+
+Update Product
+
+Assign Courier
+
+Edit AI Agent
+
+---
+
+# AI Agent UI Rules
+
+Pages:
+
+/dashboard/ai-agent
+
+/dashboard/ai-agent/settings
+
+/dashboard/ai-agent/keywords
+
+/dashboard/ai-agent/training
+
+/dashboard/ai-agent/knowledge
+
+---
+
+# Loading Rules
+
+Every page must support:
+
+Loading
+
+Error
+
+Empty State
+
+Success State
+
+Never leave blank screens.
+
+---
+
+# Error Handling
+
+Display user friendly messages.
+
+Never expose raw API errors.
+
+Example:
+
+Wrong:
+
+Internal Server Error
+
+Correct:
+
+Something went wrong. Please try again.
+
+---
+
+# State Rules
+
+Server State
+
+↓
+
+TanStack Query
+
+Local UI State
+
+↓
+
+useState
+
+Avoid unnecessary global state.
+
+---
+
+# Styling Rules
+
+Use Tailwind only.
+
+Avoid custom CSS when possible.
+
+Prefer reusable UI components.
+
+---
+
+# Naming Rules
+
+Files:
+
+kebab-case
+
+Examples:
+
+order-table.tsx
+
+product-form.tsx
+
+facebook-page-card.tsx
+
+Hooks:
+
+use-orders.ts
+
+use-products.ts
+
+use-facebook-pages.ts
+
+---
+
+# Dashboard Philosophy
+
+The dashboard must feel:
+
+* Fast
+* Simple
+* Business Focused
+
+Primary actions should be visible within 2 clicks.
+
+---
+
+# Mobile Support
+
+Must support:
+
+Desktop
+
+Tablet
+
+Mobile
+
+Responsive by default.
+
+---
+
+# Future V3 Reserved Pages
+
+/dashboard/ads
+
+/dashboard/campaigns
+
+/dashboard/audiences
+
+/dashboard/leads
+
+These routes must remain compatible with current architecture.
+
+---
+
+# Development Philosophy
+
+Keep Components Small.
+
+Keep Features Independent.
+
+Use Feature Based Structure.
+
+Use Reusable UI.
+
+Prefer Composition Over Duplication.
+
+Always Design For Future Expansion.

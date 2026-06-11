@@ -1,7 +1,16 @@
 import type { Request, Response } from "express";
 import { asyncHandler } from "../../common/middleware/async-handler.js";
-import { applyAuthHeaders } from "../../infrastructure/auth/auth-response.js";
+import { UnauthorizedError } from "../../common/errors/app-error.js";
+import {
+  applyAuthHeaders,
+} from "../../infrastructure/auth/auth-response.js";
+import {
+  clearAuthTokenCookies,
+  parseAuthCookies,
+  setAuthTokenCookies,
+} from "../../infrastructure/auth/auth-cookies.js";
 import { authService } from "./auth.service.js";
+import type { AuthResponse, AuthServiceResult } from "./auth.types.js";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -14,19 +23,30 @@ import {
   verifyEmailSchema,
 } from "./auth.validation.js";
 
+function toPublicAuthData(
+  data: AuthResponse | AuthServiceResult,
+): { user: AuthResponse["user"] } {
+  return { user: data.user };
+}
+
 function sendAuthResult(
   res: Response,
-  data: unknown,
+  data: AuthResponse | AuthServiceResult,
   statusCode = 200,
   responseHeaders?: Headers,
+  rememberMe = true,
 ) {
   if (responseHeaders) {
     applyAuthHeaders(res, responseHeaders);
   }
 
+  if ("tokens" in data && data.tokens) {
+    setAuthTokenCookies(res, data.tokens, rememberMe);
+  }
+
   res.status(statusCode).json({
     success: true,
-    data,
+    data: toPublicAuthData(data),
   });
 }
 
@@ -49,17 +69,25 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     input,
     req.headers,
   );
-  sendAuthResult(res, data, 200, responseHeaders);
+  sendAuthResult(res, data, 200, responseHeaders, input.rememberMe);
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
-  const input = refreshTokenSchema.parse(req.body);
+  const cookies = parseAuthCookies(req.headers.cookie);
+  const refreshToken = cookies.refreshToken ?? req.body?.refreshToken;
+
+  if (!refreshToken) {
+    throw new UnauthorizedError("Refresh token is required");
+  }
+
+  const input = refreshTokenSchema.parse({ refreshToken });
   const data = await authService.refresh(input, req.headers);
   sendAuthResult(res, data);
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
   await authService.logout(req.headers);
+  clearAuthTokenCookies(res);
   res.status(200).json({
     success: true,
     data: { message: "Logged out successfully." },
@@ -111,7 +139,15 @@ export const changePassword = asyncHandler(
 
 export const googleSignIn = asyncHandler(async (req: Request, res: Response) => {
   const input = googleSignInSchema.parse(req.body);
-  const data = await authService.googleSignIn(input, req.headers);
+  const { responseHeaders, ...data } = await authService.googleSignIn(
+    input,
+    req.headers,
+  );
+
+  if (responseHeaders) {
+    applyAuthHeaders(res, responseHeaders);
+  }
+
   res.status(200).json({ success: true, data });
 });
 

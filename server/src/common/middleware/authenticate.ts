@@ -7,6 +7,7 @@ import { UnauthorizedError } from "../errors/app-error.js";
 import { auth } from "../../infrastructure/auth/better-auth.js";
 import { authRepository } from "../../modules/auth/auth.repository.js";
 import { AUTH_INTERNAL_PREFIX } from "../../modules/auth/auth.constants.js";
+import { parseAuthCookies } from "../../infrastructure/auth/auth-cookies.js";
 
 const jwksUrl = new URL(
   `${env.BETTER_AUTH_URL}${env.API_PREFIX}${AUTH_INTERNAL_PREFIX}/jwks`,
@@ -45,7 +46,10 @@ export async function authenticate(
   _res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const authorization = req.headers.authorization;
+  const cookies = parseAuthCookies(req.headers.cookie);
+  const authorization =
+    req.headers.authorization ??
+    (cookies.accessToken ? `Bearer ${cookies.accessToken}` : undefined);
 
   if (authorization?.startsWith("Bearer ")) {
     const token = authorization.slice("Bearer ".length).trim();

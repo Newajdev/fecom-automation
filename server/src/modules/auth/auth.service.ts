@@ -1,5 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
 import { APIError, isAPIError } from "better-auth/api";
+import { getSessionCookie } from "better-auth/cookies";
 import { fromNodeHeaders } from "better-auth/node";
 import { env } from "../../config/env.js";
 import {
@@ -14,7 +15,7 @@ import type {
   AuthServiceResult,
   AuthTokens,
   AuthUserProfile,
-  GoogleSignInResponse,
+  GoogleSignInResult,
 } from "./auth.types.js";
 import type {
   ChangePasswordInput,
@@ -88,17 +89,20 @@ async function issueTokens(
     responseHeaders?.get("set-auth-token") ??
     headers.get("set-auth-token") ??
     headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    getSessionCookie(headers) ??
     "";
 
   if (!refreshToken) {
     throw new UnauthorizedError("Session token missing");
   }
 
-  const bearerHeaders = new Headers(headers);
-  bearerHeaders.set("Authorization", `Bearer ${refreshToken}`);
+  const tokenHeaders = new Headers(headers);
+  if (!tokenHeaders.get("authorization")) {
+    tokenHeaders.set("Authorization", `Bearer ${refreshToken}`);
+  }
 
   const tokenResult = await auth.api.getToken({
-    headers: bearerHeaders,
+    headers: tokenHeaders,
   });
 
   return {
@@ -401,7 +405,7 @@ export const authService = {
   async googleSignIn(
     input: GoogleSignInInput,
     headers: IncomingHttpHeaders,
-  ): Promise<GoogleSignInResponse> {
+  ): Promise<GoogleSignInResult> {
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
       throw new AppError(
         "Google sign-in is not configured",
@@ -411,7 +415,7 @@ export const authService = {
     }
 
     try {
-      const result = await auth.api.signInSocial({
+      const response = await auth.api.signInSocial({
         body: {
           provider: "google",
           callbackURL: input.callbackURL ?? `${env.CORS_ORIGIN}/auth/callback`,
@@ -421,7 +425,13 @@ export const authService = {
             : undefined,
         },
         headers: toRequestHeaders(headers),
+        asResponse: true,
       });
+
+      const result = await readAuthResponse<{
+        url?: string;
+        redirect?: boolean;
+      }>(response);
 
       if (!result.url) {
         throw new AppError(
@@ -435,6 +445,7 @@ export const authService = {
       return {
         url: result.url,
         redirect: true,
+        responseHeaders: new Headers(response.headers),
       };
     } catch (error) {
       handleAuthError(error);

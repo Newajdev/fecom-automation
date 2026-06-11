@@ -28,6 +28,10 @@ export type GoogleSignInResponse = {
   redirect: true;
 };
 
+export type GoogleSignInResult = GoogleSignInResponse & {
+  responseHeaders?: Headers;
+};
+
 export type AuthServiceResult = AuthResponse & {
   responseHeaders?: Headers;
 };
