@@ -41,10 +41,18 @@ export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),
 });
 
-export const googleSignInSchema = z.object({
+export const socialSignInSchema = z.object({
   callbackURL: z.string().url().optional(),
   organizationName: z.string().trim().min(2).max(100).optional(),
 });
+
+export const socialSignInRedirectSchema = z.object({
+  callbackURL: z.string().url().optional(),
+  organizationName: z.string().trim().min(2).max(100).optional(),
+});
+
+export const googleSignInSchema = socialSignInSchema;
+export const facebookSignInSchema = socialSignInSchema;
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -55,3 +63,4 @@ export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 export type GoogleSignInInput = z.infer<typeof googleSignInSchema>;
+export type FacebookSignInInput = z.infer<typeof facebookSignInSchema>;

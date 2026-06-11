@@ -50,16 +50,28 @@ export const auth = betterAuth({
       });
     },
   },
-  ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
-    ? {
-        socialProviders: {
-          google: {
-            clientId: env.GOOGLE_CLIENT_ID,
-            clientSecret: env.GOOGLE_CLIENT_SECRET,
-          },
-        },
-      }
-    : {}),
+  ...(() => {
+    const socialProviders: Record<
+      string,
+      { clientId: string; clientSecret: string }
+    > = {};
+
+    if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+      socialProviders.google = {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+      };
+    }
+
+    if (env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET) {
+      socialProviders.facebook = {
+        clientId: env.FACEBOOK_APP_ID,
+        clientSecret: env.FACEBOOK_APP_SECRET,
+      };
+    }
+
+    return Object.keys(socialProviders).length > 0 ? { socialProviders } : {};
+  })(),
   plugins: [
     bearer(),
     jwt({

@@ -15,10 +15,12 @@ import type {
   AuthServiceResult,
   AuthTokens,
   AuthUserProfile,
+  FacebookSignInResult,
   GoogleSignInResult,
 } from "./auth.types.js";
 import type {
   ChangePasswordInput,
+  FacebookSignInInput,
   ForgotPasswordInput,
   GoogleSignInInput,
   LoginInput,
@@ -402,13 +404,27 @@ export const authService = {
     }
   },
 
-  async googleSignIn(
-    input: GoogleSignInInput,
+  async signInWithSocialProvider(
+    provider: "google" | "facebook",
+    input: GoogleSignInInput | FacebookSignInInput,
     headers: IncomingHttpHeaders,
-  ): Promise<GoogleSignInResult> {
-    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+  ): Promise<GoogleSignInResult | FacebookSignInResult> {
+    const providerConfig = {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        label: "Google",
+      },
+      facebook: {
+        clientId: env.FACEBOOK_APP_ID,
+        clientSecret: env.FACEBOOK_APP_SECRET,
+        label: "Facebook",
+      },
+    }[provider];
+
+    if (!providerConfig.clientId || !providerConfig.clientSecret) {
       throw new AppError(
-        "Google sign-in is not configured",
+        `${providerConfig.label} sign-in is not configured`,
         503,
         "SERVICE_UNAVAILABLE",
       );
@@ -417,7 +433,7 @@ export const authService = {
     try {
       const response = await auth.api.signInSocial({
         body: {
-          provider: "google",
+          provider,
           callbackURL: input.callbackURL ?? `${env.CORS_ORIGIN}/auth/callback`,
           disableRedirect: true,
           additionalData: input.organizationName
@@ -435,7 +451,7 @@ export const authService = {
 
       if (!result.url) {
         throw new AppError(
-          "Failed to initiate Google sign-in",
+          `Failed to initiate ${providerConfig.label} sign-in`,
           500,
           "AUTH_ERROR",
           false,
@@ -450,6 +466,20 @@ export const authService = {
     } catch (error) {
       handleAuthError(error);
     }
+  },
+
+  async googleSignIn(
+    input: GoogleSignInInput,
+    headers: IncomingHttpHeaders,
+  ): Promise<GoogleSignInResult> {
+    return this.signInWithSocialProvider("google", input, headers);
+  },
+
+  async facebookSignIn(
+    input: FacebookSignInInput,
+    headers: IncomingHttpHeaders,
+  ): Promise<FacebookSignInResult> {
+    return this.signInWithSocialProvider("facebook", input, headers);
   },
 
   async completeSocialLogin(

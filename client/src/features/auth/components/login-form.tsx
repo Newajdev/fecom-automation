@@ -10,6 +10,7 @@ import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
 import { AuthDivider } from "./auth-divider";
 import { FormField } from "./form-field";
+import { FacebookSignInButton } from "./facebook-sign-in-button";
 import { GoogleSignInButton } from "./google-sign-in-button";
 import { getAuthErrorMessage, useLogin } from "../hooks/use-auth";
 import { loginSchema, type LoginInput } from "../schemas/auth.schemas";
@@ -103,7 +104,10 @@ export function LoginForm() {
       </form>
 
       <AuthDivider />
-      <GoogleSignInButton />
+      <div className="space-y-3">
+        <GoogleSignInButton />
+        <FacebookSignInButton />
+      </div>
     </AuthCard>
   );
 }

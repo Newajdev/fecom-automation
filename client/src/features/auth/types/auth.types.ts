@@ -28,7 +28,10 @@ export type MessageResponse = {
   message: string;
 };
 
-export type GoogleSignInResponse = {
+export type SocialSignInResponse = {
   url: string;
   redirect: true;
 };
+
+export type GoogleSignInResponse = SocialSignInResponse;
+export type FacebookSignInResponse = SocialSignInResponse;

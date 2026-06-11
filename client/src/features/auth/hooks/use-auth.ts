@@ -122,9 +122,19 @@ export function useResendVerification() {
 export function useGoogleSignIn() {
   return useMutation({
     mutationFn: (organizationName?: string) =>
-      authService.googleSignIn(organizationName),
-    onSuccess: (data) => {
-      window.location.href = data.url;
+      Promise.resolve(authService.getGoogleSignInRedirectUrl(organizationName)),
+    onSuccess: (url) => {
+      window.location.assign(url);
+    },
+  });
+}
+
+export function useFacebookSignIn() {
+  return useMutation({
+    mutationFn: (organizationName?: string) =>
+      Promise.resolve(authService.getFacebookSignInRedirectUrl(organizationName)),
+    onSuccess: (url) => {
+      window.location.assign(url);
     },
   });
 }

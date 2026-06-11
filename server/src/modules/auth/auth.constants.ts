@@ -10,6 +10,8 @@ export const AUTH_ROUTES = {
   RESEND_VERIFICATION: "/resend-verification",
   CHANGE_PASSWORD: "/change-password",
   GOOGLE: "/google",
+  FACEBOOK: "/facebook",
+  SOCIAL_COMPLETE: "/social/complete",
 } as const;
 
 export const AUTH_INTERNAL_PREFIX = "/auth/internal";

@@ -14,7 +14,9 @@ import type { AuthResponse, AuthServiceResult } from "./auth.types.js";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
+  facebookSignInSchema,
   googleSignInSchema,
+  socialSignInRedirectSchema,
   loginSchema,
   refreshTokenSchema,
   registerSchema,
@@ -150,6 +152,54 @@ export const googleSignIn = asyncHandler(async (req: Request, res: Response) => 
 
   res.status(200).json({ success: true, data });
 });
+
+export const facebookSignIn = asyncHandler(
+  async (req: Request, res: Response) => {
+    const input = facebookSignInSchema.parse(req.body);
+    const { responseHeaders, ...data } = await authService.facebookSignIn(
+      input,
+      req.headers,
+    );
+
+    if (responseHeaders) {
+      applyAuthHeaders(res, responseHeaders);
+    }
+
+    res.status(200).json({ success: true, data });
+  },
+);
+
+export const facebookSignInRedirect = asyncHandler(
+  async (req: Request, res: Response) => {
+    const input = socialSignInRedirectSchema.parse(req.query);
+    const { responseHeaders, url } = await authService.facebookSignIn(
+      input,
+      req.headers,
+    );
+
+    if (responseHeaders) {
+      applyAuthHeaders(res, responseHeaders);
+    }
+
+    res.redirect(302, url);
+  },
+);
+
+export const googleSignInRedirect = asyncHandler(
+  async (req: Request, res: Response) => {
+    const input = socialSignInRedirectSchema.parse(req.query);
+    const { responseHeaders, url } = await authService.googleSignIn(
+      input,
+      req.headers,
+    );
+
+    if (responseHeaders) {
+      applyAuthHeaders(res, responseHeaders);
+    }
+
+    res.redirect(302, url);
+  },
+);
 
 export const completeSocialLogin = asyncHandler(
   async (req: Request, res: Response) => {

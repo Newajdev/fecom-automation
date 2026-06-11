@@ -23,12 +23,19 @@ export type AuthResponse = {
   tokens: AuthTokens;
 };
 
-export type GoogleSignInResponse = {
+export type SocialSignInResponse = {
   url: string;
   redirect: true;
 };
 
+export type GoogleSignInResponse = SocialSignInResponse;
+export type FacebookSignInResponse = SocialSignInResponse;
+
 export type GoogleSignInResult = GoogleSignInResponse & {
+  responseHeaders?: Headers;
+};
+
+export type FacebookSignInResult = FacebookSignInResponse & {
   responseHeaders?: Headers;
 };
 

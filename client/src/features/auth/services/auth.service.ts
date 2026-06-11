@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/api-client";
 import type {
   AuthResponse,
   AuthUser,
+  FacebookSignInResponse,
   GoogleSignInResponse,
   MessageResponse,
   RegisterResponse,
@@ -16,6 +17,21 @@ import type {
 } from "../schemas/auth.schemas";
 
 const AUTH_BASE = "/auth";
+
+function buildSocialRedirectUrl(
+  provider: "google" | "facebook",
+  organizationName?: string,
+): string {
+  const params = new URLSearchParams({
+    callbackURL: `${env.appUrl}/auth/callback`,
+  });
+
+  if (organizationName) {
+    params.set("organizationName", organizationName);
+  }
+
+  return `${env.apiUrl}${AUTH_BASE}/${provider}/redirect?${params.toString()}`;
+}
 
 export const authService = {
   register: (input: RegisterInput) =>
@@ -78,8 +94,23 @@ export const authService = {
       },
     }),
 
+  facebookSignIn: (organizationName?: string) =>
+    apiClient<FacebookSignInResponse>(`${AUTH_BASE}/facebook`, {
+      method: "POST",
+      data: {
+        callbackURL: `${env.appUrl}/auth/callback`,
+        ...(organizationName ? { organizationName } : {}),
+      },
+    }),
+
+  getFacebookSignInRedirectUrl: (organizationName?: string) =>
+    buildSocialRedirectUrl("facebook", organizationName),
+
+  getGoogleSignInRedirectUrl: (organizationName?: string) =>
+    buildSocialRedirectUrl("google", organizationName),
+
   completeSocialLogin: (organizationName?: string) =>
-    apiClient<AuthResponse>(`${AUTH_BASE}/google/complete`, {
+    apiClient<AuthResponse>(`${AUTH_BASE}/social/complete`, {
       method: "POST",
       data: organizationName ? { organizationName } : {},
     }),

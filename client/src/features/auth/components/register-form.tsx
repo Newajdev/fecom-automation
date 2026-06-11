@@ -10,6 +10,7 @@ import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
 import { AuthDivider } from "./auth-divider";
 import { FormField } from "./form-field";
+import { FacebookSignInButton } from "./facebook-sign-in-button";
 import { GoogleSignInButton } from "./google-sign-in-button";
 import { getAuthErrorMessage, useRegister } from "../hooks/use-auth";
 import { registerSchema, type RegisterInput } from "../schemas/auth.schemas";
@@ -129,7 +130,10 @@ export function RegisterForm() {
       </form>
 
       <AuthDivider />
-      <GoogleSignInButton organizationName={organizationName || undefined} />
+      <div className="space-y-3">
+        <GoogleSignInButton organizationName={organizationName || undefined} />
+        <FacebookSignInButton organizationName={organizationName || undefined} />
+      </div>
     </AuthCard>
   );
 }
