@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { routes } from "@/constants/routes";
 import { ApiError } from "@/lib/api-client";
 import { authService } from "../services/auth.service";
@@ -41,13 +41,17 @@ export function useAuthUser() {
 export function useLogin() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
 
   return useMutation({
     mutationFn: (input: LoginInput) => authService.login(input),
     onSuccess: (data, variables) => {
       persistAuth(data, variables.rememberMe ?? true);
       queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
-      router.push(routes.dashboard);
+      const redirectTo =
+        callbackUrl?.startsWith("/dashboard") ? callbackUrl : routes.dashboard;
+      router.push(redirectTo);
     },
   });
 }

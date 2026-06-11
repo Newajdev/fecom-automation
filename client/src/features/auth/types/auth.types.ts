@@ -1,9 +1,10 @@
 export type UserRole =
+  | "SYSTEM_ADMIN"
+  | "SYSTEM_MANAGER"
   | "OWNER"
-  | "ADMIN"
   | "MANAGER"
   | "SUPPORT_AGENT"
-  | "VIEWER";
+  | "ORDER_MANAGER";
 
 export type AuthUser = {
   id: string;
