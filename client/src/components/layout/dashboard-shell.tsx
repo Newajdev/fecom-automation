@@ -1,16 +1,21 @@
-import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
+"use client";
+
+import { useAuth } from "@/features/auth/providers/auth-provider";
+import { filterDashboardNav } from "@/features/auth/utils/filter-dashboard-nav";
+import type { Role } from "@/features/auth/rbac/roles";
+import { DashboardSidebar } from "./dashboard-sidebar";
+import { DashboardTopbar } from "./dashboard-topbar";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const navSections = filterDashboardNav(user?.role as Role | undefined);
+
   return (
-    <div className="flex min-h-screen bg-muted/30">
-      <DashboardSidebar />
+    <div className="flex min-h-screen bg-muted/40">
+      <DashboardSidebar navSections={navSections} user={user} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b bg-background px-6 py-4">
-          <p className="text-sm text-muted-foreground">
-            F-Commerce automation dashboard
-          </p>
-        </header>
-        <main className="flex-1 p-6">{children}</main>
+        <DashboardTopbar navSections={navSections} user={user} />
+        <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
     </div>
   );
