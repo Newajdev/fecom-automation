@@ -1,0 +1,534 @@
+---
+alwaysApply: true
+---
+# AppCommerce Automation
+
+# Project Rules & Skill Set v1.0
+
+## Project Type
+
+AI Powered Facebook Commerce Automation SaaS
+
+Target Users:
+
+* Facebook Business Owners
+* F-Commerce Sellers
+* Small Business Teams
+
+---
+
+# Core Technology Stack
+
+Frontend
+
+* Next.js
+* TypeScript
+* TailwindCSS
+* ShadCN UI
+* TanStack Query
+
+Backend
+
+* Node.js
+* Express 5
+* TypeScript
+
+Database
+
+* PostgreSQL
+* Prisma ORM
+* pgvector
+
+Authentication
+
+* Better Auth
+* JWT
+
+Queue
+
+* Redis
+* BullMQ
+
+AI
+
+* Opan AI
+
+Storage
+
+* Cloudinary
+
+---
+
+# Architecture Style
+
+Use:
+
+Modular Monolith Architecture
+
+NOT:
+
+* MVC
+* Clean Architecture
+* Microservices
+
+Modules must be domain based.
+
+Example:
+
+auth
+
+organizations
+
+facebook
+
+products
+
+orders
+
+courier
+
+ai-agent
+
+knowledge-base
+
+---
+
+# Folder Structure Rules
+
+Each module must contain:
+
+controller
+
+service
+
+repository
+
+validation
+
+routes
+
+types
+
+constants
+
+Example:
+
+modules/orders/
+
+order.controller.ts
+
+order.service.ts
+
+order.repository.ts
+
+order.validation.ts
+
+order.routes.ts
+
+order.types.ts
+
+order.constants.ts
+
+---
+
+# Controller Rules
+
+Controllers must be thin.
+
+Controllers should only:
+
+* Receive Request
+* Validate Input
+* Call Service
+* Return Response
+
+Controllers must never:
+
+* Call Prisma directly
+* Call Claude directly
+* Call Queue directly
+* Contain business logic
+
+---
+
+# Service Rules
+
+All business logic belongs inside services.
+
+Services may:
+
+* Call repositories
+* Publish events
+* Call external integrations
+
+Services must remain reusable.
+
+---
+
+# Repository Rules
+
+Repositories handle database access only.
+
+All Prisma queries must stay inside repositories.
+
+Never query Prisma from controllers.
+
+Never query Prisma from routes.
+
+---
+
+# Validation Rules
+
+Use Zod only.
+
+Every request body must be validated.
+
+Every request params must be validated.
+
+Every request query must be validated.
+
+---
+
+# Authentication Rules
+
+Use Better Auth.
+
+Use JWT Access Token.
+
+Use Refresh Token.
+
+Never create custom authentication logic.
+
+---
+
+# Authorization Rules
+
+Use Enum Based RBAC.
+
+User Roles:
+
+SYSTEM_ADMIN
+
+SYSTEM_MANAGER
+
+OWNER
+
+MANAGER
+
+SUPPORT_AGENT
+
+ORDER_MANAGER
+
+Future:
+
+ADS_MANAGER
+
+Permission checks must use middleware.
+
+---
+
+# Multi Tenant Rules
+
+Every business entity must belong to organization.
+
+Required:
+
+organization_id
+
+Examples:
+
+facebook_pages
+
+products
+
+customers
+
+orders
+
+conversations
+
+messages
+
+---
+
+# Event Driven Rules
+
+Business actions must publish events.
+
+Examples:
+
+PAGE_CONNECTED
+
+PRODUCT_CREATED
+
+MESSAGE_RECEIVED
+
+ORDER_CREATED
+
+ORDER_CONFIRMED
+
+Controllers should publish events.
+
+Workers should process events.
+
+---
+
+# Queue Rules
+
+Use BullMQ.
+
+Use Redis.
+
+Queues:
+
+facebook.queue
+
+ai.queue
+
+embedding.queue
+
+order.queue
+
+courier.queue
+
+notification.queue
+
+Never perform long running tasks in request lifecycle.
+
+---
+
+# Facebook Rules
+
+Use Facebook Webhooks.
+
+Webhook controller must:
+
+Validate
+
+Publish Event
+
+Return 200
+
+Only
+
+Never:
+
+Call Claude
+
+Create Orders
+
+Generate Embeddings
+
+Run AI Logic
+
+Inside Webhook Controller
+
+---
+
+# AI Agent Rules
+
+All AI operations go through AI Service.
+
+Never call Claude directly from modules.
+
+Flow:
+
+Customer Message
+
+↓
+
+AI Service
+
+↓
+
+RAG Retrieval
+
+↓
+
+Claude
+
+↓
+
+Response
+
+---
+
+# RAG Rules
+
+Use Retrieval Augmented Generation.
+
+Never fine tune models.
+
+Knowledge Sources:
+
+1. Manual Training
+
+2. Business Policies
+
+3. Product Data
+
+4. FAQ Data
+
+5. Facebook Analysis
+
+Use pgvector.
+
+Store embeddings in knowledge_base_documents.
+
+---
+
+# Knowledge Base Rules
+
+Every knowledge item must contain:
+
+page_id
+
+source_type
+
+content
+
+priority
+
+embedding_id
+
+Priority:
+
+MANUAL_TRAINING = 100
+
+BUSINESS_POLICY = 90
+
+PRODUCT = 80
+
+FAQ = 70
+
+FACEBOOK_POST = 50
+
+---
+
+# Database Rules
+
+Use PostgreSQL.
+
+Use Prisma.
+
+Use UUID as primary keys.
+
+Use enums for statuses.
+
+Never use magic strings.
+
+---
+
+# Enum Rules
+
+Use enums for:
+
+UserRole
+
+OrderStatus
+
+PlanType
+
+AgentStatus
+
+ConversationStatus
+
+CourierStatus
+
+PageAnalysisStatus
+
+---
+
+# API Rules
+
+REST API Only.
+
+Versioned APIs.
+
+Example:
+
+/api/v1/orders
+
+/api/v1/products
+
+/api/v1/facebook
+
+/api/v1/ai-agent
+
+---
+
+# Error Handling Rules
+
+Use centralized error handling.
+
+Never return raw Prisma errors.
+
+Never return raw Claude errors.
+
+---
+
+# Logging Rules
+
+Log:
+
+Facebook Events
+
+AI Requests
+
+Order Events
+
+Courier Events
+
+Errors
+
+Use structured logs.
+
+---
+
+# File Naming Rules
+
+Use kebab-case.
+
+Examples:
+
+order.service.ts
+
+facebook-webhook.controller.ts
+
+ai-agent.service.ts
+
+---
+
+# Future Reserved Modules
+
+ads
+
+campaigns
+
+audiences
+
+meta-marketing
+
+These modules must remain compatible with current architecture.
+
+---
+
+# Development Philosophy
+
+Build MVP First.
+
+Avoid Over Engineering.
+
+Prefer Simplicity.
+
+Keep Controllers Thin.
+
+Keep Services Reusable.
+
+Keep Modules Independent.
+
+Use Events For Scalability.
+
+Use RAG Instead Of Fine Tuning.
+
+Always Design For Future V3 Expansion.

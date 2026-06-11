@@ -1,0 +1,18 @@
+---
+alwaysApply: true
+---
+Webhook controllers must:
+
+Validate Signature
+
+Publish Event
+
+Return 200
+
+Only
+
+Never:
+
+Call OpenAI
+Create Orders
+Generate Embeddings

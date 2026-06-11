@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+---
+Use UUID
+
+Use Enums
+
+Use Prisma
+
+Organization Based Multi Tenancy

@@ -1,0 +1,15 @@
+---
+alwaysApply: true
+---
+Roles
+
+SYSTEM_ADMIN
+SYSTEM_MANAGER
+
+OWNER
+MANAGER
+SUPPORT_AGENT
+ORDER_MANAGER
+
+Future:
+ADS_MANAGER

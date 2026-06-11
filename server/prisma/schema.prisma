@@ -1,0 +1,406 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pgvector(map: "vector", schema: "public")]
+}
+
+enum UserRole {
+  SYSTEM_ADMIN
+  SYSTEM_MANAGER
+  OWNER
+  MANAGER
+  SUPPORT_AGENT
+  ORDER_MANAGER
+}
+
+enum PlanType {
+  TRIAL
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+}
+
+enum PageAnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum AgentStatus {
+  DRAFT
+  TRAINING
+  READY
+  DISABLED
+}
+
+enum AgentResponseMode {
+  COMMENT_ONLY
+  MESSENGER_ONLY
+  COMMENT_AND_MESSENGER
+}
+
+enum ConversationSource {
+  FACEBOOK_COMMENT
+  FACEBOOK_MESSENGER
+}
+
+enum ConversationStatus {
+  ACTIVE
+  CLOSED
+  HUMAN_HANDOFF
+}
+
+enum SenderType {
+  CUSTOMER
+  AI_AGENT
+  HUMAN_AGENT
+}
+
+enum OrderStatus {
+  NEW
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  COURIER_ASSIGNED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+}
+
+enum CourierProvider {
+  STEADFAST
+  PATHAO
+  REDX
+}
+
+enum CourierStatus {
+  PENDING
+  BOOKED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+}
+
+enum KnowledgeSourceType {
+  FACEBOOK_POST
+  FACEBOOK_COMMENT
+  PRODUCT
+  FAQ
+  POLICY
+  MANUAL_TRAINING
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  users               User[]
+  subscriptions       Subscription[]
+  facebookPages       FacebookPage[]
+  customers           Customer[]
+  orders              Order[]
+  courierIntegrations CourierIntegration[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  role           UserRole
+  name           String
+  email          String   @unique
+  phone          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+model Plan {
+  id           String   @id @default(uuid()) @db.Uuid
+  type         PlanType
+  name         String
+  price        Decimal  @db.Decimal(10, 2)
+  durationDays Int      @map("duration_days")
+  maxPages     Int      @map("max_pages")
+  maxUsers     Int      @map("max_users")
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  planId         String             @map("plan_id") @db.Uuid
+  status         SubscriptionStatus
+  startDate      DateTime           @map("start_date")
+  endDate        DateTime           @map("end_date")
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  plan         Plan         @relation(fields: [planId], references: [id])
+
+  @@index([organizationId])
+  @@map("subscriptions")
+}
+
+model FacebookPage {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  facebookPageId String             @map("facebook_page_id")
+  pageName       String             @map("page_name")
+  accessToken    String             @map("access_token") @db.Text
+  analysisStatus PageAnalysisStatus @map("analysis_status")
+  connectedAt    DateTime?          @map("connected_at")
+
+  organization           Organization            @relation(fields: [organizationId], references: [id])
+  aiAgentConfigs         AiAgentConfig[]
+  keywordTriggers        KeywordTrigger[]
+  products               Product[]
+  conversations          Conversation[]
+  orders                 Order[]
+  knowledgeBaseDocuments KnowledgeBaseDocument[]
+  pageAnalysisLogs       PageAnalysisLog[]
+
+  @@unique([facebookPageId])
+  @@index([organizationId])
+  @@map("facebook_pages")
+}
+
+model AiAgentConfig {
+  id               String            @id @default(uuid()) @db.Uuid
+  pageId           String            @map("page_id") @db.Uuid
+  status           AgentStatus
+  responseMode     AgentResponseMode @map("response_mode")
+  language         String
+  personality      String
+  humanHandoff     Boolean           @map("human_handoff")
+  orderCollection  Boolean           @map("order_collection")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("ai_agent_configs")
+}
+
+model KeywordTrigger {
+  id          String  @id @default(uuid()) @db.Uuid
+  pageId      String  @map("page_id") @db.Uuid
+  keyword     String
+  autoMessage String  @map("auto_message") @db.Text
+  isActive    Boolean @map("is_active")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("keyword_triggers")
+}
+
+model Product {
+  id          String        @id @default(uuid()) @db.Uuid
+  pageId      String        @map("page_id") @db.Uuid
+  name        String
+  description String?       @db.Text
+  price       Decimal       @db.Decimal(10, 2)
+  stock       Int
+  status      ProductStatus
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  page       FacebookPage    @relation(fields: [pageId], references: [id])
+  variants   ProductVariant[]
+  images     ProductImage[]
+  orderItems OrderItem[]
+
+  @@index([pageId])
+  @@map("products")
+}
+
+model ProductVariant {
+  id           String @id @default(uuid()) @db.Uuid
+  productId    String @map("product_id") @db.Uuid
+  variantName  String @map("variant_name")
+  variantValue String @map("variant_value")
+  stock        Int
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String @id @default(uuid()) @db.Uuid
+  productId String @map("product_id") @db.Uuid
+  imageUrl  String @map("image_url") @db.Text
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Customer {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  facebookUserId String   @map("facebook_user_id")
+  name           String
+  phone          String?
+  address        String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization  Organization   @relation(fields: [organizationId], references: [id])
+  conversations Conversation[]
+  orders        Order[]
+
+  @@index([organizationId])
+  @@map("customers")
+}
+
+model Conversation {
+  id         String             @id @default(uuid()) @db.Uuid
+  pageId     String             @map("page_id") @db.Uuid
+  customerId String             @map("customer_id") @db.Uuid
+  source     ConversationSource
+  status     ConversationStatus
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  page     FacebookPage @relation(fields: [pageId], references: [id])
+  customer Customer     @relation(fields: [customerId], references: [id])
+  messages Message[]
+
+  @@index([pageId])
+  @@index([customerId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String     @id @default(uuid()) @db.Uuid
+  conversationId String     @map("conversation_id") @db.Uuid
+  senderType     SenderType @map("sender_type")
+  message        String     @db.Text
+  aiGenerated    Boolean    @map("ai_generated")
+  createdAt      DateTime   @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Order {
+  id             String      @id @default(uuid()) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  pageId         String      @map("page_id") @db.Uuid
+  customerId     String      @map("customer_id") @db.Uuid
+  totalAmount    Decimal     @map("total_amount") @db.Decimal(10, 2)
+  status         OrderStatus
+  trackingNumber String?     @map("tracking_number")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  page         FacebookPage @relation(fields: [pageId], references: [id])
+  customer     Customer     @relation(fields: [customerId], references: [id])
+  items        OrderItem[]
+
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  orderId   String  @map("order_id") @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  quantity  Int
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model CourierIntegration {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  provider       CourierProvider
+  apiKey         String          @map("api_key") @db.Text
+  apiSecret      String          @map("api_secret") @db.Text
+  status         CourierStatus
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@map("courier_integrations")
+}
+
+model KnowledgeBaseDocument {
+  id              String              @id @default(uuid()) @db.Uuid
+  pageId          String              @map("page_id") @db.Uuid
+  sourceType      KnowledgeSourceType @map("source_type")
+  sourceReference String?             @map("source_reference")
+  content         String              @db.Text
+  embeddingId     String?             @map("embedding_id")
+  priority        Int                 @default(50)
+  createdAt       DateTime            @default(now()) @map("created_at")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("knowledge_base_documents")
+}
+
+model PageAnalysisLog {
+  id          String             @id @default(uuid()) @db.Uuid
+  pageId      String             @map("page_id") @db.Uuid
+  status      PageAnalysisStatus
+  startedAt   DateTime           @map("started_at")
+  completedAt DateTime?          @map("completed_at")
+
+  page FacebookPage @relation(fields: [pageId], references: [id])
+
+  @@index([pageId])
+  @@map("page_analysis_logs")
+}
+
+model WebhookEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  provider        String
+  externalEventId String    @unique @map("external_event_id")
+  payload         Json
+  processedAt     DateTime? @map("processed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@map("webhook_events")
+}

@@ -1,0 +1,17 @@
+---
+alwaysApply: true
+---
+Use BullMQ
+
+Use Redis
+
+Queues:
+
+facebook.queue
+ai.queue
+embedding.queue
+order.queue
+courier.queue
+notification.queue
+
+All long tasks must run through queues.
