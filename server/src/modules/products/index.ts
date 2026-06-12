@@ -1,1 +1,1 @@
-// Phase 4 — Product catalog
+export { productRoutes } from "./products.routes.js";

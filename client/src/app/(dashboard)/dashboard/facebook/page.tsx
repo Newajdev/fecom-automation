@@ -1,10 +1,10 @@
-import { PagePlaceholder } from "@/components/ui/page-placeholder";
+import { Suspense } from "react";
+import { FacebookConnectionsView } from "@/features/facebook/components/facebook-connections-view";
 
 export default function FacebookPage() {
   return (
-    <PagePlaceholder
-      title="Facebook"
-      description="Connect pages, manage webhooks, and monitor connection status."
-    />
+    <Suspense>
+      <FacebookConnectionsView />
+    </Suspense>
   );
 }

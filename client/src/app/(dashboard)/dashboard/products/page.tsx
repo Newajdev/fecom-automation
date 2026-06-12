@@ -1,10 +1,5 @@
-import { PagePlaceholder } from "@/components/ui/page-placeholder";
+import { ProductsView } from "@/features/products/components/products-view";
 
 export default function ProductsPage() {
-  return (
-    <PagePlaceholder
-      title="Products"
-      description="Manage catalog items, stock, and product images."
-    />
-  );
+  return <ProductsView />;
 }
