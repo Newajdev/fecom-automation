@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
 import { FormField } from "./form-field";
-import { getAuthErrorMessage, useForgotPassword } from "../hooks/use-auth";
+import { useForgotPassword } from "../hooks/use-auth";
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
@@ -57,12 +57,6 @@ export function ForgotPasswordForm() {
               {...register("email")}
             />
           </FormField>
-
-          {forgotPassword.isError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {getAuthErrorMessage(forgotPassword.error)}
-            </p>
-          ) : null}
 
           <Button
             type="submit"

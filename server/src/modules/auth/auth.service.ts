@@ -9,6 +9,7 @@ import {
   UnauthorizedError,
 } from "../../common/errors/app-error.js";
 import { auth } from "../../infrastructure/auth/better-auth.js";
+import { parseAuthCookies } from "../../infrastructure/auth/auth-cookies.js";
 import { readAuthResponse } from "../../infrastructure/auth/auth-response.js";
 import { authRepository } from "./auth.repository.js";
 import type {
@@ -287,12 +288,24 @@ export const authService = {
     }
   },
 
-  async logout(headers: IncomingHttpHeaders) {
+  async logout(headers: IncomingHttpHeaders): Promise<Headers | undefined> {
+    const cookies = parseAuthCookies(headers.cookie);
+    const requestHeaders = cookies.refreshToken
+      ? toBearerHeaders(headers, cookies.refreshToken)
+      : toRequestHeaders(headers);
+
     try {
-      await auth.api.signOut({
-        headers: toRequestHeaders(headers),
+      const response = await auth.api.signOut({
+        headers: requestHeaders,
+        asResponse: true,
       });
+
+      return new Headers(response.headers);
     } catch (error) {
+      if (isAPIError(error) && toStatusCode(error.status) === 401) {
+        return undefined;
+      }
+
       handleAuthError(error);
     }
   },

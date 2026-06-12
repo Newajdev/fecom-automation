@@ -18,7 +18,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const hasSession = useSyncExternalStore(
-    () => () => undefined,
+    authStorage.subscribe,
     () => authStorage.hasSession(),
     () => false,
   );

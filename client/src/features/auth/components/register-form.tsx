@@ -12,7 +12,7 @@ import { AuthDivider } from "./auth-divider";
 import { FormField } from "./form-field";
 import { FacebookSignInButton } from "./facebook-sign-in-button";
 import { GoogleSignInButton } from "./google-sign-in-button";
-import { getAuthErrorMessage, useRegister } from "../hooks/use-auth";
+import { useRegister } from "../hooks/use-auth";
 import { registerSchema, type RegisterInput } from "../schemas/auth.schemas";
 
 export function RegisterForm() {
@@ -112,12 +112,6 @@ export function RegisterForm() {
             {...register("password")}
           />
         </FormField>
-
-        {registerMutation.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {getAuthErrorMessage(registerMutation.error)}
-          </p>
-        ) : null}
 
         <Button
           type="submit"

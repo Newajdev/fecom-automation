@@ -11,6 +11,8 @@ export const dashboardRoutePermissions: Record<string, Permission | null> = {
   [routes.analytics]: Permission.VIEW_ANALYTICS,
   [routes.courier]: Permission.VIEW_COURIER,
   [routes.aiAgent]: Permission.VIEW_AI_AGENT,
-  [routes.settings]: Permission.VIEW_ORGANIZATIONS,
+  // Settings is restricted to SYSTEM_ADMIN and OWNER per the RBAC matrix;
+  // MANAGE_USERS is held by exactly those two roles.
+  [routes.settings]: Permission.MANAGE_USERS,
   [routes.subscription]: Permission.VIEW_SUBSCRIPTIONS,
 };

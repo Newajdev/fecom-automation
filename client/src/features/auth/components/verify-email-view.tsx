@@ -6,7 +6,11 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
-import { getAuthErrorMessage, useVerifyEmail } from "../hooks/use-auth";
+import {
+  AUTH_ERROR_OVERRIDES,
+  getAuthErrorMessage,
+  useVerifyEmail,
+} from "../hooks/use-auth";
 
 type VerifyEmailViewProps = {
   token: string | null;
@@ -72,7 +76,7 @@ export function VerifyEmailView({ token }: VerifyEmailViewProps) {
         }
       >
         <p className="text-sm text-destructive" role="alert">
-          {getAuthErrorMessage(verifyEmail.error)}
+          {getAuthErrorMessage(verifyEmail.error, AUTH_ERROR_OVERRIDES.verifyEmail)}
         </p>
       </AuthCard>
     );

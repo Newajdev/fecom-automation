@@ -28,12 +28,20 @@ export const api = axios.create({
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError<ApiErrorBody>) => {
-    const status = error.response?.status ?? 500;
+    if (!error.response) {
+      throw new ApiError(
+        "Unable to reach the server. Please check your internet connection and try again.",
+        0,
+        "NETWORK_ERROR",
+      );
+    }
+
+    const status = error.response.status;
     const message =
-      error.response?.data?.error?.message ??
+      error.response.data?.error?.message ??
       "Something went wrong. Please try again.";
 
-    throw new ApiError(message, status, error.response?.data?.error?.code);
+    throw new ApiError(message, status, error.response.data?.error?.code);
   },
 );
 

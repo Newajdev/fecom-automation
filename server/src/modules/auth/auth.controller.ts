@@ -88,7 +88,12 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
-  await authService.logout(req.headers);
+  const responseHeaders = await authService.logout(req.headers);
+
+  if (responseHeaders) {
+    applyAuthHeaders(res, responseHeaders);
+  }
+
   clearAuthTokenCookies(res);
   res.status(200).json({
     success: true,

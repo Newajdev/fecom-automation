@@ -3,6 +3,14 @@ import type { AuthUser } from "../types/auth.types";
 const REMEMBER_ME_KEY = "fcommerce_remember_me";
 const USER_KEY = "fcommerce_user";
 
+const listeners = new Set<() => void>();
+
+function emitChange(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
@@ -24,6 +32,11 @@ function readValue(key: string): string | null {
 }
 
 export const authStorage = {
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  },
+
   getRememberMe(): boolean {
     if (!isBrowser()) {
       return true;
@@ -63,6 +76,8 @@ export const authStorage = {
     } else {
       localStorage.removeItem(REMEMBER_ME_KEY);
     }
+
+    emitChange();
   },
 
   setUser(user: AuthUser): void {
@@ -73,6 +88,7 @@ export const authStorage = {
     const rememberMe = this.getRememberMe();
     const storage = getStorage(rememberMe);
     storage?.setItem(USER_KEY, JSON.stringify(user));
+    emitChange();
   },
 
   clear(): void {
@@ -84,6 +100,8 @@ export const authStorage = {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     }
+
+    emitChange();
   },
 
   hasSession(): boolean {

@@ -12,7 +12,7 @@ import { AuthDivider } from "./auth-divider";
 import { FormField } from "./form-field";
 import { FacebookSignInButton } from "./facebook-sign-in-button";
 import { GoogleSignInButton } from "./google-sign-in-button";
-import { getAuthErrorMessage, useLogin } from "../hooks/use-auth";
+import { useLogin } from "../hooks/use-auth";
 import { loginSchema, type LoginInput } from "../schemas/auth.schemas";
 
 export function LoginForm() {
@@ -90,12 +90,6 @@ export function LoginForm() {
             Forgot password?
           </Link>
         </div>
-
-        {login.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {getAuthErrorMessage(login.error)}
-          </p>
-        ) : null}
 
         <Button type="submit" className="w-full" disabled={login.isPending}>
           {login.isPending ? <Loader2 className="animate-spin" /> : null}

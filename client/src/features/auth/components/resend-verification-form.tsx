@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
 import { FormField } from "./form-field";
-import { getAuthErrorMessage, useResendVerification } from "../hooks/use-auth";
+import { useResendVerification } from "../hooks/use-auth";
 import {
   resendVerificationSchema,
   type ResendVerificationInput,
@@ -69,12 +69,6 @@ export function ResendVerificationForm({ email }: ResendVerificationFormProps) {
               {...register("email")}
             />
           </FormField>
-
-          {resendVerification.isError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {getAuthErrorMessage(resendVerification.error)}
-            </p>
-          ) : null}
 
           <Button
             type="submit"

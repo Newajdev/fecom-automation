@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { routes } from "@/constants/routes";
 import { AuthCard } from "./auth-card";
 import { FormField } from "./form-field";
-import { getAuthErrorMessage, useResetPassword } from "../hooks/use-auth";
+import { useResetPassword } from "../hooks/use-auth";
 import {
   resetPasswordSchema,
   type ResetPasswordInput,
@@ -117,12 +117,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
               {...register("confirmPassword")}
             />
           </FormField>
-
-          {resetPassword.isError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {getAuthErrorMessage(resetPassword.error)}
-            </p>
-          ) : null}
 
           <Button
             type="submit"

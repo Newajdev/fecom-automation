@@ -7,13 +7,17 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { routes } from "@/constants/routes";
+import { dashboardRoutePermissions } from "@/features/auth/constants/dashboard-route-permissions";
 import { useAuth } from "@/features/auth/providers/auth-provider";
+import { hasPermission } from "@/features/auth/rbac/access-map";
+import type { Role } from "@/features/auth/rbac/roles";
 import { formatUserRole } from "@/features/auth/utils/format-user-role";
 import type { AuthUser } from "@/features/auth/types/auth.types";
 
@@ -23,6 +27,10 @@ type DashboardUserMenuProps = {
 
 export function DashboardUserMenu({ user }: DashboardUserMenuProps) {
   const { logout, isLoggingOut } = useAuth();
+  const settingsPermission = dashboardRoutePermissions[routes.settings];
+  const canAccessSettings =
+    settingsPermission === null ||
+    hasPermission(user.role as Role, settingsPermission);
   const initials = user.name
     .split(" ")
     .map((part) => part.charAt(0))
@@ -51,27 +59,33 @@ export function DashboardUserMenu({ user }: DashboardUserMenuProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium">{user.name}</p>
-            <p className="text-xs text-muted-foreground">{user.email}</p>
-            <p className="text-xs text-muted-foreground">
-              {formatUserRole(user.role)}
-            </p>
-          </div>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium">{user.name}</p>
+              <p className="text-xs text-muted-foreground">{user.email}</p>
+              <p className="text-xs text-muted-foreground">
+                {formatUserRole(user.role)}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
 
-        <DropdownMenuSeparator />
+        {canAccessSettings ? (
+          <>
+            <DropdownMenuSeparator />
 
-        <DropdownMenuItem render={<Link href={routes.settings} />}>
-          <UserRound />
-          Profile
-        </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href={routes.settings} />}>
+              <UserRound />
+              Profile
+            </DropdownMenuItem>
 
-        <DropdownMenuItem render={<Link href={routes.settings} />}>
-          <Settings />
-          Settings
-        </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href={routes.settings} />}>
+              <Settings />
+              Settings
+            </DropdownMenuItem>
+          </>
+        ) : null}
 
         <DropdownMenuSeparator />
 
